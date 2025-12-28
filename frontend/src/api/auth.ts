@@ -1,32 +1,39 @@
+import { api, clearToken, setToken } from "./client";
 
-import { apiFetch } from "@/shared/api/http";
-
-export type RegisterPayload = { email: string; password: string };
-export type LoginPayload = { email: string; password: string };
-
-export type TokenResponse = { access_token: string; token_type?: string };
-export type UserMe = { id: number; email: string; is_admin?: boolean };
-
-export const authApi = {
-  register: (payload: RegisterPayload) =>
-    apiFetch<UserMe>("/api/auth/register", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-
-  login: async (payload: LoginPayload) => {
-    const data = await apiFetch<TokenResponse>("/api/auth/login", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
-    localStorage.setItem("access_token", data.access_token);
-    return data;
-  },
-
-  me: () => {
-    const token = localStorage.getItem("access_token");
-    return apiFetch<UserMe>("/api/users/me", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-  },
+export type AuthResponse = { access_token: string };
+export type User = {
+  id: number;
+  full_name?: string | null;
+  email: string;
+  role?: string | null;
+  rating?: number | null;
 };
+
+export async function register(
+  full_name: string,
+  email: string,
+  password: string,
+  role: string = "worker",
+) {
+  return api<User>("/api/auth/register", {
+    method: "POST",
+    body: JSON.stringify({ full_name, email, password, role }),
+  });
+}
+
+export async function login(email: string, password: string) {
+  const data = await api<AuthResponse>("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+  setToken(data.access_token);
+  return data;
+}
+
+export function logout() {
+  clearToken();
+}
+
+export function me() {
+  return api<User>("/api/auth/me", { method: "GET" });
+}
