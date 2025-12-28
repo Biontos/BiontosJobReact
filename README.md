@@ -1,4 +1,4 @@
-# GPTGENIY (fullstack)
+# BiontosJob (fullstack)
 
 ## Быстрый старт (Windows)
 
