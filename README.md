@@ -34,3 +34,12 @@
 - `/api/users`
 - `/api/bookings`
 Проверка живости: `/health`
+
+## Как посмотреть фронт без «глубокой» настройки
+- Автохостинга нет: репозиторий не разворачивается сам, поэтому чтобы увидеть интерфейс, его нужно поднять локально или на своем сервере.
+- Быстрый способ (Linux/macOS с Docker):
+  1. `docker compose up -d` — поднимет Postgres.
+  2. `cd backend && poetry install && poetry run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000` — стартует API.
+  3. `cd ../frontend && npm install && npm run dev -- --host` — запустит фронт на `http://127.0.0.1:5173`.
+- Если нужен билд без dev-сервера: `npm run build && npm run preview -- --host` в `frontend/` покажет готовый результат.
+- Чтобы фронт бил обращался к бэкенду в другой сети/домене, установи переменную окружения `VITE_API_BASE_URL` перед запуском `npm run dev/preview`.
